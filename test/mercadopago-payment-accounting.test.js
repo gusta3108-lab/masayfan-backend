@@ -53,3 +53,12 @@ test('detects approved payments that violate the one-installment policy', () => 
   assert.equal(hasInstallmentPolicyViolation({ installments: 1 }), false);
   assert.equal(hasInstallmentPolicyViolation({}), false);
 });
+
+test('requires exactly one verified installment for credit and debit cards', () => {
+  assert.equal(hasInstallmentPolicyViolation({ payment_type_id: 'credit_card', installments: 1 }), false);
+  assert.equal(hasInstallmentPolicyViolation({ payment_type_id: 'debit_card', installments: '1' }), false);
+  assert.equal(hasInstallmentPolicyViolation({ payment_type_id: 'credit_card', installments: 2 }), true);
+  assert.equal(hasInstallmentPolicyViolation({ payment_type_id: 'debit_card', installments: 0 }), true);
+  assert.equal(hasInstallmentPolicyViolation({ payment_type_id: 'credit_card' }), true);
+  assert.equal(hasInstallmentPolicyViolation({ payment_type_id: 'debit_card', installments: null }), true);
+});
