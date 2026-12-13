@@ -142,6 +142,23 @@ test('Firestore security rules enforce public, owner, and server-only access', a
     assert.equal(response.status, 200, await response.text());
   });
 
+  await t.test('rechaza versiones mezcladas de términos y privacidad', async () => {
+    const mixed = await createUser();
+    const response = await request(`clientes/${mixed.localId}`, {
+      token: mixed.idToken,
+      method: 'PATCH',
+      body: { fields: {
+        correo: { stringValue: mixed.email },
+        createdAt: { timestampValue: new Date().toISOString() },
+        termsAccepted: { booleanValue: true },
+        termsVersion: { stringValue: '2.0' },
+        termsAcceptedAt: { timestampValue: new Date().toISOString() },
+        privacyVersion: { stringValue: '1.0' }
+      } }
+    });
+    assert.equal(response.status, 403);
+  });
+
   await t.test('el perfil no admite campos para elevar permisos', async () => {
     const response = await request(`clientes/${other.localId}`, {
       token: other.idToken,
